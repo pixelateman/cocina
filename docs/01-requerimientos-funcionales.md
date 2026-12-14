@@ -17,7 +17,7 @@
 | :--- | :--- | :--- | :--- |
 | `RF-GEN-01` | La app debe mostrar un encabezado fijo con el nombre del asador y la fecha actual en formato español local. | Alta | Base (`index.html`) |
 | `RF-GEN-02` | La app debe ofrecer una barra de navegación inferior fija con 3 secciones principales: **Cocina**, **Mostrador** y **Ajustes**, recordando la pestaña activa. | Alta | Base (`index.html`) |
-| `RF-GEN-03` | Gestión de **turnos** (ej. Mañana / Tarde / Único) y **empleado activo** seleccionables desde el encabezado e incluidos en cada parte. | Media | Por definir |
+| `RF-GEN-03` | Gestión de **turnos** (ej. Mañana / Tarde / Único) y **empleado activo** seleccionables desde el encabezado e incluidos en cada parte. | Baja | Descartado (solo separación por rol Cocina / Mostrador, sin nombre ni PIN) |
 | `RF-GEN-04` | Detección automática de **cambio de día**: si al abrir la app hay datos operativos de una fecha anterior sin archivar, ofrecer guardar el parte anterior o limpiar para empezar el nuevo día. | Media | Mejora propuesta |
 
 ---
@@ -29,7 +29,7 @@
 | :--- | :--- | :--- | :--- |
 | `RF-COC-01` | Permitir añadir elaboraciones mediante chips rápidos predefinidos y mediante formulario manual (nombre obligatorio, cantidad y nota opcionales). | Alta | Base (`index.html`) |
 | `RF-COC-02` | Permitir marcar/desmarcar cada elaboración como completada (`done`), mostrando contador `completadas/total` y permitiendo eliminar registros. | Alta | Base (`index.html`) |
-| `RF-COC-03` | Permitir editar una elaboración existente (cantidad/nota) y personalizar la lista de chips rápidos desde Ajustes. | Media | Mejora propuesta |
+| `RF-COC-03` | Permitir editar una elaboración existente (cantidad/nota) y personalizar (añadir, editar y eliminar) la lista de chips rápidos desde Ajustes. | Media | Aprobado |
 
 ### 2.2 Productos descongelados
 | ID | Requisito | Prioridad | Estado |
@@ -66,7 +66,7 @@
 | ID | Requisito | Prioridad | Estado |
 | :--- | :--- | :--- | :--- |
 | `RF-MOS-05` | Registrar productos agotados durante el servicio con un toque mediante chips rápidos o formulario manual (producto + nota opcional), guardando automáticamente la hora exacta. | Alta | Base (`index.html`) |
-| `RF-MOS-06` | Permitir personalizar los chips rápidos de productos acabados desde Ajustes. | Media | Mejora propuesta |
+| `RF-MOS-06` | Permitir personalizar (añadir, editar y eliminar) los chips rápidos de productos acabados desde Ajustes. | Media | Aprobado |
 
 ---
 
@@ -77,6 +77,8 @@
 | `RF-ENV-01` | Tanto **Cocina** como **Mostrador** deben disponer al final de la página de un botón **«Guardar y enviar»** que genere un informe estructurado, lo almacene en el historial local y abra el modal de vista previa y envío. | Alta | Base (`index.html`) |
 | `RF-ENV-02` | Soportar 4 canales locales de envío desde el modal: Correo (`mailto:`), WhatsApp (`wa.me`), Web Share API (`navigator.share`) y copiar al portapapeles. | Alta | Base (`index.html`) |
 | `RF-ENV-03` | Permitir limpiar opcionalmente el formulario de la sección recién guardada desde el propio modal, sin afectar al historial. | Alta | Base (`index.html`) |
+| `RF-SEG-01` | Permitir corregir o borrar registros del día en curso libremente, pero **bloquear la edición y el borrado del historial** de partes ya guardados/enviados. | Alta | Aprobado |
+| `RF-SEG-02` | Al pulsar «Guardar y enviar», realizar **envío directo en segundo plano** (o con PDF/hash verificable) y conservar una **copia inmutable** en el historial local para evitar alteraciones en el envío. | Alta | Aprobado |
 | `RF-ENV-04` | Configurar un **número de WhatsApp destinatario** opcional en Ajustes para abrir directamente el chat de gerencia/grupo o destinatario habitual. | Media | Mejora propuesta |
 | `RF-ENV-05` | Evaluar un **canal de envío automático** (correo vía API/SMTP, webhook, Telegram o Google Sheets) para no depender únicamente de la app de correo instalada en el móvil. | Media | Por definir |
 

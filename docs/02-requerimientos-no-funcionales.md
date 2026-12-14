@@ -53,6 +53,7 @@ Este documento define los criterios de calidad técnica, operativa y normativa q
 | `RNF-SEC-01` | **Prevención de XSS** | Prohibir `onclick="..."` inline con interpolación de datos del usuario o backups importados. Utilizar delegación de eventos (`addEventListener` + `data-id`) y creación segura de nodos o escapado estricto. |
 | `RNF-SEC-02` | **Identificadores robustos** | Generar IDs mediante `crypto.randomUUID()` (con fallback seguro si el entorno no lo soporta). |
 | `RNF-SEC-03` | **Privacidad y minimización** | En modo local-first, ningún dato operativo sale del dispositivo salvo acción explícita del usuario (enviar parte o exportar backup). Si en el futuro se añade sincronización en la nube, exigir HTTPS/TLS, autenticación y control de acceso por establecimiento. |
+| `RNF-SEC-04` | **Integridad de partes (antifraude)** | Los partes guardados en el historial son inmutables (sin edición ni borrado libre) y deben incluir huella de integridad (hash/timestamp) verificable en el envío directo. |
 
 ---
 
