@@ -79,6 +79,8 @@
 | `RF-ENV-03` | Permitir limpiar opcionalmente el formulario de la sección recién guardada desde el propio modal, sin afectar al historial. | Alta | Base (`index.html`) |
 | `RF-SEG-01` | Permitir corregir o borrar registros del día en curso libremente, pero **bloquear la edición y el borrado del historial** de partes ya guardados/enviados. | Alta | Aprobado |
 | `RF-SEG-02` | Al pulsar «Guardar y enviar», realizar **envío directo en segundo plano** (o con PDF/hash verificable) y conservar una **copia inmutable** en el historial local para evitar alteraciones en el envío. | Alta | Aprobado |
+| `RF-SEG-03` | **Control de reloj hacia atrás**: si `Date.now()` es anterior al último timestamp persistido (`lastKnownTimestamp`), guardar el registro marcado con `[⚠ POSIBLE MANIPULACIÓN DE RELOJ]` en pantalla, en el informe y en el hash de integridad. | Alta | Aprobado |
+| `RF-SEG-04` | **Detección de saltos en sesión**: comparar `Date.now()` contra el reloj monotónico (`performance.now()`) desde el inicio de sesión; si el desfase supera **±5 minutos**, marcar con `[⚠ POSIBLE MANIPULACIÓN DE RELOJ]` en pantalla, informe y hash. | Alta | Aprobado |
 | `RF-ENV-04` | Configurar un **número de WhatsApp destinatario** opcional en Ajustes para abrir directamente el chat de gerencia/grupo o destinatario habitual. | Media | Mejora propuesta |
 | `RF-ENV-05` | Evaluar un **canal de envío automático** (correo vía API/SMTP, webhook, Telegram o Google Sheets) para no depender únicamente de la app de correo instalada en el móvil. | Media | Por definir |
 
