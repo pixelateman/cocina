@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gestión Asador — Tareas Diarias</title>
 
   <!-- Metadatos PWA -->
@@ -120,14 +120,7 @@
           <!-- Chips rápidos -->
           <div>
             <p class="text-xs font-semibold text-stone-500 mb-2">Añadir rápido:</p>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="quickAddElaboracion('Pollos adobados', '30 uds')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-brasa-50 hover:text-brasa-800 border border-stone-200 text-xs font-semibold active:scale-95 transition">+ Pollos adobados</button>
-              <button type="button" onclick="quickAddElaboracion('Patatas asadas', '10 kg')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-brasa-50 hover:text-brasa-800 border border-stone-200 text-xs font-semibold active:scale-95 transition">+ Patatas asadas</button>
-              <button type="button" onclick="quickAddElaboracion('Salsa chimichurri', '2 L')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-brasa-50 hover:text-brasa-800 border border-stone-200 text-xs font-semibold active:scale-95 transition">+ Salsa chimichurri</button>
-              <button type="button" onclick="quickAddElaboracion('Alioli', '3 L')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-brasa-50 hover:text-brasa-800 border border-stone-200 text-xs font-semibold active:scale-95 transition">+ Alioli</button>
-              <button type="button" onclick="quickAddElaboracion('Croquetas', '80 uds')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-brasa-50 hover:text-brasa-800 border border-stone-200 text-xs font-semibold active:scale-95 transition">+ Croquetas</button>
-              <button type="button" onclick="quickAddElaboracion('Costillas', '10 uds')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-brasa-50 hover:text-brasa-800 border border-stone-200 text-xs font-semibold active:scale-95 transition">+ Costillas</button>
-            </div>
+            <div id="quick-chips-elaboraciones" class="flex flex-wrap gap-2"></div>
           </div>
 
           <!-- Formulario -->
@@ -164,13 +157,7 @@
         <div id="body-descongelados" class="px-4 pb-4 border-t border-stone-100 space-y-3 pt-3">
           <div>
             <p class="text-xs font-semibold text-stone-500 mb-2">Acceso rápido:</p>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="quickAddDescongelado('Pollo entero', '10 uds')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-sky-50 hover:text-sky-800 border border-stone-200 text-xs font-semibold active:scale-95 transition">+ Pollo entero</button>
-              <button type="button" onclick="quickAddDescongelado('Costillar', '6 uds')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-sky-50 hover:text-sky-800 border border-stone-200 text-xs font-semibold active:scale-95 transition">+ Costillar</button>
-              <button type="button" onclick="quickAddDescongelado('Alitas', '4 kg')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-sky-50 hover:text-sky-800 border border-stone-200 text-xs font-semibold active:scale-95 transition">+ Alitas</button>
-              <button type="button" onclick="quickAddDescongelado('Croquetas', '2 bolsas')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-sky-50 hover:text-sky-800 border border-stone-200 text-xs font-semibold active:scale-95 transition">+ Croquetas</button>
-              <button type="button" onclick="quickAddDescongelado('Empanadillas', '2 cajas')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-sky-50 hover:text-sky-800 border border-stone-200 text-xs font-semibold active:scale-95 transition">+ Empanadillas</button>
-            </div>
+            <div id="quick-chips-descongelados" class="flex flex-wrap gap-2"></div>
           </div>
 
           <form onsubmit="addDescongelado(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
@@ -316,14 +303,7 @@
         <div id="body-acabados" class="px-4 pb-4 border-t border-stone-100 space-y-3 pt-3">
           <div>
             <p class="text-xs font-semibold text-stone-500 mb-2">Pulsa para registrar hora de agotado:</p>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="quickAddAcabado('Pollos asados')" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-rose-50 hover:text-rose-800 border border-stone-200 text-xs font-bold active:scale-95 transition">🍗 Pollos asados</button>
-              <button type="button" onclick="quickAddAcabado('Ración patatas')" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-rose-50 hover:text-rose-800 border border-stone-200 text-xs font-bold active:scale-95 transition">🥔 Ración patatas</button>
-              <button type="button" onclick="quickAddAcabado('Costillas')" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-rose-50 hover:text-rose-800 border border-stone-200 text-xs font-bold active:scale-95 transition">🍖 Costillas</button>
-              <button type="button" onclick="quickAddAcabado('Croquetas')" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-rose-50 hover:text-rose-800 border border-stone-200 text-xs font-bold active:scale-95 transition">🥟 Croquetas</button>
-              <button type="button" onclick="quickAddAcabado('Pan')" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-rose-50 hover:text-rose-800 border border-stone-200 text-xs font-bold active:scale-95 transition">🥖 Pan</button>
-              <button type="button" onclick="quickAddAcabado('Bebidas')" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-rose-50 hover:text-rose-800 border border-stone-200 text-xs font-bold active:scale-95 transition">🥤 Bebidas</button>
-            </div>
+            <div id="quick-chips-acabados" class="flex flex-wrap gap-2"></div>
           </div>
 
           <form onsubmit="addAcabado(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
@@ -382,6 +362,23 @@
             <input id="new-cam-name" type="text" placeholder="Nombre cámara" required class="col-span-2 sm:col-span-6 px-3 py-2 rounded-xl border border-stone-300 text-sm">
             <input id="new-cam-min" type="number" step="0.5" placeholder="Mín °C" required class="col-span-1 sm:col-span-2 px-3 py-2 rounded-xl border border-stone-300 text-sm">
             <input id="new-cam-max" type="number" step="0.5" placeholder="Máx °C" required class="col-span-1 sm:col-span-2 px-3 py-2 rounded-xl border border-stone-300 text-sm">
+            <button type="submit" class="col-span-2 sm:col-span-2 py-2 rounded-xl bg-stone-900 text-white text-sm font-semibold active:scale-95 transition">Añadir</button>
+          </form>
+        </div>
+
+        <!-- Gestión de chips rápidos -->
+        <div class="pt-3 border-t border-stone-100 space-y-3">
+          <h3 class="text-sm font-bold text-stone-800">Chips rápidos (Cocina y Mostrador)</h3>
+          <div id="cfg-chips-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+
+          <form onsubmit="addQuickChip(event)" class="grid grid-cols-2 sm:grid-cols-12 gap-2 pt-1">
+            <select id="new-chip-cat" class="col-span-2 sm:col-span-4 px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white">
+              <option value="elaboraciones">Cocina: Elaboraciones</option>
+              <option value="descongelados">Cocina: Descongelados</option>
+              <option value="acabados">Mostrador: Acabados</option>
+            </select>
+            <input id="new-chip-name" type="text" placeholder="Nombre del producto" required class="col-span-1 sm:col-span-4 px-3 py-2 rounded-xl border border-stone-300 text-sm">
+            <input id="new-chip-extra" type="text" placeholder="Cantidad o icono" class="col-span-1 sm:col-span-2 px-3 py-2 rounded-xl border border-stone-300 text-sm">
             <button type="submit" class="col-span-2 sm:col-span-2 py-2 rounded-xl bg-stone-900 text-white text-sm font-semibold active:scale-95 transition">Añadir</button>
           </form>
         </div>
@@ -475,7 +472,7 @@
   <!-- =========================================================
        MODAL: VISTA PREVIA Y ENVÍO DE INFORME
        ========================================================= -->
-  <div id="report-modal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="report-modal" role="dialog" aria-modal="true" aria-labelledby="modal-report-title" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-fade-up max-h-[90vh] flex flex-col">
       <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
         <div>
@@ -516,7 +513,7 @@
   <!-- =========================================================
        MODAL: CONFIRMACIÓN DE LIMPIEZA
        ========================================================= -->
-  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-5 space-y-4 animate-fade-up">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
@@ -544,9 +541,14 @@
        ========================================================= -->
   <script>
     const STORAGE_KEY = 'gestion_asador_local_v2';
-    const uid = () => Math.random().toString(36).slice(2, 10);
+    const uid = () => (window.crypto && typeof crypto.randomUUID === 'function')
+      ? crypto.randomUUID()
+      : Math.random().toString(36).slice(2, 10);
     const nowTime = () => new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-    const todayISO = () => new Date().toISOString().split('T')[0];
+    const todayISO = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
 
     /* ---------------------------------------------------------
        1. REGISTRO DE MANIFEST PWA E INSTALACIÓN
@@ -604,7 +606,32 @@
             { id: 'cam2', name: 'Cámara Bebidas', min: 2, max: 6 },
             { id: 'cam3', name: 'Congelador', min: -22, max: -16 },
             { id: 'cam4', name: 'Vitrina Mostrador', min: 0, max: 4 }
-          ]
+          ],
+          quickChips: {
+            elaboraciones: [
+              { name: 'Pollos adobados', qty: '30 uds' },
+              { name: 'Patatas asadas', qty: '10 kg' },
+              { name: 'Salsa chimichurri', qty: '2 L' },
+              { name: 'Alioli', qty: '3 L' },
+              { name: 'Croquetas', qty: '80 uds' },
+              { name: 'Costillas', qty: '10 uds' }
+            ],
+            descongelados: [
+              { name: 'Pollo entero', qty: '10 uds' },
+              { name: 'Costillar', qty: '6 uds' },
+              { name: 'Alitas', qty: '4 kg' },
+              { name: 'Croquetas', qty: '2 bolsas' },
+              { name: 'Empanadillas', qty: '2 cajas' }
+            ],
+            acabados: [
+              { name: 'Pollos asados', icon: '🍗' },
+              { name: 'Ración patatas', icon: '🥔' },
+              { name: 'Costillas', icon: '🍖' },
+              { name: 'Croquetas', icon: '🥟' },
+              { name: 'Pan', icon: '🥖' },
+              { name: 'Bebidas', icon: '🥤' }
+            ]
+          }
         },
         cocina: {
           elaboraciones: [],
@@ -639,7 +666,14 @@
         return {
           ...def,
           ...parsed,
-          config: { ...def.config, ...(parsed.config || {}) },
+          config: {
+            ...def.config,
+            ...(parsed.config || {}),
+            quickChips: {
+              ...def.config.quickChips,
+              ...((parsed.config && parsed.config.quickChips) || {})
+            }
+          },
           cocina: { ...def.cocina, ...(parsed.cocina || {}) },
           mostrador: { ...def.mostrador, ...(parsed.mostrador || {}) },
           history: Array.isArray(parsed.history) ? parsed.history : []
@@ -727,6 +761,7 @@
        5. SECCIÓN COCINA
        --------------------------------------------------------- */
     function renderCocina() {
+      renderQuickChips();
       // 1. Elaboraciones
       const elabList = document.getElementById('list-elaboraciones');
       const doneCount = state.cocina.elaboraciones.filter(e => e.done).length;
@@ -918,6 +953,7 @@
        6. SECCIÓN MOSTRADOR (TEMPERATURAS Y ACABADOS)
        --------------------------------------------------------- */
     function renderMostrador() {
+      renderQuickChips();
       const tempContainer = document.getElementById('list-temperaturas');
       document.getElementById('count-temperaturas').textContent = `${state.mostrador.tempLogs.length} reg.`;
 
@@ -1123,10 +1159,31 @@
       return lines.join('\n');
     }
 
-    function saveAndSend(section) {
-      const text = buildReportText(section);
+    async function computeIntegrityHash(input) {
+      try {
+        if (window.crypto && crypto.subtle) {
+          const data = new TextEncoder().encode(input);
+          const buf = await crypto.subtle.digest('SHA-256', data);
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {}
+      let h1 = 0x811c9dc5;
+      let h2 = 0x811c9dc5;
+      for (let i = 0; i < input.length; i++) {
+        const c = input.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 0x01000193);
+        h2 = Math.imul(h2 ^ (c + i), 0x01000193);
+      }
+      return ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0'));
+    }
+
+    async function saveAndSend(section) {
+      const baseText = buildReportText(section);
       const fecha = todayISO();
       const hora = nowTime();
+      const timestamp = Date.now();
+      const hash = await computeIntegrityHash(`${baseText}|${timestamp}`);
+      const text = `${baseText}\n\nHash integridad: ${hash}`;
       const subject = `Parte ${section} - ${state.config.asadorName} (${fecha})`;
 
       state.history.unshift({
@@ -1135,7 +1192,8 @@
         date: fecha,
         time: hora,
         text,
-        timestamp: Date.now()
+        hash,
+        timestamp
       });
 
       saveState();
@@ -1172,7 +1230,14 @@
       }
     }
 
-    function copyReportText() {
+    async function copyReportText() {
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(lastModalReport.text);
+          showToast('Informe copiado al portapapeles');
+          return;
+        }
+      } catch (e) {}
       const ta = document.createElement('textarea');
       ta.value = lastModalReport.text;
       ta.style.position = 'fixed';
@@ -1208,6 +1273,76 @@
     /* ---------------------------------------------------------
        8. SECCIÓN AJUSTES
        --------------------------------------------------------- */
+    function renderQuickChips() {
+      const qc = state.config.quickChips || { elaboraciones: [], descongelados: [], acabados: [] };
+      const elabEl = document.getElementById('quick-chips-elaboraciones');
+      if (elabEl) {
+        elabEl.innerHTML = '';
+        (qc.elaboraciones || []).forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-3 py-1.5 rounded-full bg-stone-100 hover:bg-brasa-50 hover:text-brasa-800 border border-stone-200 text-xs font-semibold active:scale-95 transition';
+          btn.textContent = `+ ${c.name}`;
+          btn.addEventListener('click', () => quickAddElaboracion(c.name, c.qty || '1 ud'));
+          elabEl.appendChild(btn);
+        });
+      }
+      const thawEl = document.getElementById('quick-chips-descongelados');
+      if (thawEl) {
+        thawEl.innerHTML = '';
+        (qc.descongelados || []).forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-3 py-1.5 rounded-full bg-stone-100 hover:bg-sky-50 hover:text-sky-800 border border-stone-200 text-xs font-semibold active:scale-95 transition';
+          btn.textContent = `+ ${c.name}`;
+          btn.addEventListener('click', () => quickAddDescongelado(c.name, c.qty || '1 ud'));
+          thawEl.appendChild(btn);
+        });
+      }
+      const acabEl = document.getElementById('quick-chips-acabados');
+      if (acabEl) {
+        acabEl.innerHTML = '';
+        (qc.acabados || []).forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-rose-50 hover:text-rose-800 border border-stone-200 text-xs font-bold active:scale-95 transition';
+          btn.textContent = `${c.icon ? c.icon + ' ' : ''}${c.name}`;
+          btn.addEventListener('click', () => quickAddAcabado(c.name));
+          acabEl.appendChild(btn);
+        });
+      }
+    }
+
+    function addQuickChip(e) {
+      e.preventDefault();
+      const cat = document.getElementById('new-chip-cat').value;
+      const name = document.getElementById('new-chip-name').value.trim();
+      const extra = document.getElementById('new-chip-extra').value.trim();
+      if (!name) return;
+      if (!state.config.quickChips) state.config.quickChips = { elaboraciones: [], descongelados: [], acabados: [] };
+      if (!Array.isArray(state.config.quickChips[cat])) state.config.quickChips[cat] = [];
+      if (cat === 'acabados') {
+        state.config.quickChips[cat].push({ name, icon: extra || '🔸' });
+      } else {
+        state.config.quickChips[cat].push({ name, qty: extra || '1 ud' });
+      }
+      document.getElementById('new-chip-name').value = '';
+      document.getElementById('new-chip-extra').value = '';
+      saveState();
+      renderAjustes();
+      renderQuickChips();
+      showToast('Chip rápido añadido');
+    }
+
+    function deleteQuickChip(cat, idx) {
+      if (!state.config.quickChips || !Array.isArray(state.config.quickChips[cat])) return;
+      state.config.quickChips[cat].splice(idx, 1);
+      saveState();
+      renderAjustes();
+      renderQuickChips();
+      showToast('Chip rápido eliminado');
+    }
+
     function renderAjustes() {
       document.getElementById('cfg-asador').value = state.config.asadorName;
       document.getElementById('cfg-email').value = state.config.email;
@@ -1222,6 +1357,33 @@
           <button type="button" onclick="deleteCameraConfig('${cam.id}')" class="text-rose-600 font-bold px-2 py-1 rounded hover:bg-rose-50">Eliminar</button>
         </div>
       `).join('');
+
+      const chipsList = document.getElementById('cfg-chips-list');
+      if (chipsList) {
+        const qc = state.config.quickChips || { elaboraciones: [], descongelados: [], acabados: [] };
+        const labels = {
+          elaboraciones: 'Elaboraciones',
+          descongelados: 'Descongelados',
+          acabados: 'Acabados'
+        };
+        const rows = [];
+        ['elaboraciones', 'descongelados', 'acabados'].forEach(cat => {
+          (qc[cat] || []).forEach((item, idx) => {
+            const detail = cat === 'acabados' ? (item.icon || '') : (item.qty || '');
+            rows.push(`
+              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs">
+                <div class="min-w-0 truncate">
+                  <span class="px-1.5 py-0.5 rounded bg-stone-200 text-stone-700 font-semibold mr-1.5">${labels[cat]}</span>
+                  <span class="font-bold text-stone-800">${escapeHTML(item.name)}</span>
+                  ${detail ? `<span class="text-stone-500 ml-1">(${escapeHTML(detail)})</span>` : ''}
+                </div>
+                <button type="button" onclick="deleteQuickChip('${cat}', ${idx})" class="text-rose-600 font-bold px-2 py-1 rounded hover:bg-rose-50 shrink-0">Eliminar</button>
+              </div>
+            `);
+          });
+        });
+        chipsList.innerHTML = rows.length ? rows.join('') : '<p class="text-xs text-stone-400">No hay chips configurados.</p>';
+      }
 
       renderHistory();
       updateStorageUsage();
@@ -1253,7 +1415,6 @@
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" onclick="viewHistoryItem('${h.id}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-semibold text-stone-700 active:scale-95">Ver / Enviar</button>
-            <button type="button" onclick="deleteHistoryItem('${h.id}')" class="p-1.5 text-stone-400 hover:text-rose-600">✕</button>
           </div>
         </div>
       `).join('');
@@ -1272,13 +1433,6 @@
       openReportModal(item.section, subject, item.text, false);
     }
 
-    function deleteHistoryItem(id) {
-      state.history = state.history.filter(h => h.id !== id);
-      saveState();
-      renderHistory();
-      showToast('Parte eliminado del historial');
-    }
-
     function saveGeneralConfig(e) {
       e.preventDefault();
       state.config.asadorName = document.getElementById('cfg-asador').value.trim() || 'Gestión Asador';
@@ -1294,6 +1448,10 @@
       const min = parseFloat(document.getElementById('new-cam-min').value);
       const max = parseFloat(document.getElementById('new-cam-max').value);
       if (!name || isNaN(min) || isNaN(max)) return;
+      if (min >= max) {
+        showToast('La temperatura mínima debe ser menor que la máxima', 'error');
+        return;
+      }
       const id = 'cam_' + uid();
       state.config.cameras.push({ id, name, min, max });
       state.mostrador.temperaturas[id] = { value: min };
@@ -1340,11 +1498,26 @@
       reader.onload = function(ev) {
         try {
           const imported = JSON.parse(ev.target.result);
+          if (!imported || typeof imported !== 'object' || Array.isArray(imported)) {
+            throw new Error('Formato inválido');
+          }
+          if (imported.config && imported.config.cameras) {
+            if (!Array.isArray(imported.config.cameras) || imported.config.cameras.some(c => typeof c.min !== 'number' || typeof c.max !== 'number' || c.min >= c.max)) {
+              throw new Error('Cámaras inválidas');
+            }
+          }
           const def = getDefaultState();
           state = {
             ...def,
             ...imported,
-            config: { ...def.config, ...(imported.config || {}) },
+            config: {
+              ...def.config,
+              ...(imported.config || {}),
+              quickChips: {
+                ...def.config.quickChips,
+                ...((imported.config && imported.config.quickChips) || {})
+              }
+            },
             cocina: { ...def.cocina, ...(imported.cocina || {}) },
             mostrador: { ...def.mostrador, ...(imported.mostrador || {}) },
             history: Array.isArray(imported.history) ? imported.history : []
@@ -1401,6 +1574,17 @@
       document.getElementById('confirm-modal').classList.add('hidden');
       pendingConfirmType = null;
     }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const reportModal = document.getElementById('report-modal');
+      const confirmModal = document.getElementById('confirm-modal');
+      if (reportModal && !reportModal.classList.contains('hidden')) {
+        closeReportModal();
+      } else if (confirmModal && !confirmModal.classList.contains('hidden')) {
+        closeConfirmModal();
+      }
+    });
 
     function executeConfirmAction() {
       if (pendingConfirmType === 'day') {

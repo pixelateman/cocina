@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Gestión Asador — Tareas Diarias</title>
+
+  <!-- Metadatos PWA -->
+  <meta name="theme-color" content="#C2410C">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Gestión Asador">
+  <meta name="description" content="Aplicación local para gestionar tareas diarias, APPCC y pedidos de un asador.">
+  <link id="pwa-icon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23C2410C'/%3E%3Cpath d='M50 18c-8 14-20 22-20 38a20 20 0 0 0 40 0c0-10-6-18-10-24-2 6-5 9-8 10 2-8 2-16-2-24z' fill='%23FFF7ED'/%3E%3Ccircle cx='50' cy='62' r='8' fill='%23EA580C'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23C2410C'/%3E%3Cpath d='M50 18c-8 14-20 22-20 38a20 20 0 0 0 40 0c0-10-6-18-10-24-2 6-5 9-8 10 2-8 2-16-2-24z' fill='%23FFF7ED'/%3E%3Ccircle cx='50' cy='62' r='8' fill='%23EA580C'/%3E%3C/svg%3E">
+
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brasa: {
+              50: '#FFF7ED',
+              100: '#FFEDD5',
+              200: '#FED7AA',
+              500: '#EA580C',
+              600: '#D9480F',
+              700: '#C2410C',
+              800: '#9A3412',
+              900: '#7C2D12'
+            },
+            fondo: '#F8F7F4'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F8F7F4;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="text-stone-800 min-h-screen pb-28 selection:bg-brasa-100 selection:text-brasa-800">
+
+  <!-- =========================================================
+       ENCABEZADO FIJO (LIMPIO Y MINIMALISTA)
+       ========================================================= -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-sm">
+    <div class="max-w-2xl mx-auto px-4 py-3.5 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-brasa-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2c-3 5-7 8-7 13a7 7 0 0 0 14 0c0-3.5-2-6.5-3.5-8.5-.7 2.2-1.8 3.2-2.8 3.5.7-2.8.7-5.5-.7-8z"/>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <h1 id="header-asador-name" class="font-bold text-stone-900 text-lg leading-tight truncate">Gestión Asador</h1>
+        <p id="header-date" class="text-xs text-stone-500 capitalize truncate"></p>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       CONTENIDO PRINCIPAL
+       ========================================================= -->
+  <main class="max-w-2xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- =======================================================
+         SECCIÓN 1: COCINA
+         ======================================================= -->
+    <section id="tab-cocina" class="space-y-4">
+
+      <!-- BLOQUE 1: CREAR ELABORACIONES -->
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+        <button type="button" onclick="toggleBlock('elaboraciones')" class="w-full px-4 py-3.5 flex items-center justify-between bg-white active:bg-stone-50 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-brasa-100 text-brasa-700 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <div class="text-left">
+              <h2 class="font-bold text-stone-900 text-base">Crear elaboraciones</h2>
+              <p class="text-xs text-stone-500">Producción diaria y lotes</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="count-elaboraciones" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brasa-50 text-brasa-700 border border-brasa-200">0/0</span>
+            <svg id="chevron-elaboraciones" class="w-5 h-5 text-stone-400 transition-transform duration-200 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </button>
+
+        <div id="body-elaboraciones" class="px-4 pb-4 border-t border-stone-100 space-y-3 pt-3">
+          <!-- Chips rápidos -->
+          <div>
+            <p class="text-xs font-semibold text-stone-500 mb-2">Añadir rápido:</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="quickAddElaboracion('Pollos adobados', '30 uds')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-brasa-50 hover:text-brasa-800 border border-stone-200 text-xs font-semibold active:scale-95 transition">+ Pollos adobados</button>
+              <button type="button" onclick="quickAddElaboracion('Patatas asadas', '10 kg')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-brasa-50 hover:text-brasa-800 border border-stone-200 text-xs font-semibold active:scale-95 transition">+ Patatas asadas</button>
+              <button type="button" onclick="quickAddElaboracion('Salsa chimichurri', '2 L')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-brasa-50 hover:text-brasa-800 border border-stone-200 text-xs font-semibold active:scale-95 transition">+ Salsa chimichurri</button>
+              <button type="button" onclick="quickAddElaboracion('Alioli', '3 L')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-brasa-50 hover:text-brasa-800 border border-stone-200 text-xs font-semibold active:scale-95 transition">+ Alioli</button>
+              <button type="button" onclick="quickAddElaboracion('Croquetas', '80 uds')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-brasa-50 hover:text-brasa-800 border border-stone-200 text-xs font-semibold active:scale-95 transition">+ Croquetas</button>
+              <button type="button" onclick="quickAddElaboracion('Costillas', '10 uds')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-brasa-50 hover:text-brasa-800 border border-stone-200 text-xs font-semibold active:scale-95 transition">+ Costillas</button>
+            </div>
+          </div>
+
+          <!-- Formulario -->
+          <form onsubmit="addElaboracion(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="elab-name" type="text" placeholder="Elaboración (ej: Salsa brava)" required class="sm:col-span-5 w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brasa-500">
+            <input id="elab-qty" type="text" placeholder="Cant. (ej: 4 kg)" class="sm:col-span-3 w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brasa-500">
+            <input id="elab-note" type="text" placeholder="Nota opcional" class="sm:col-span-4 w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brasa-500">
+            <button type="submit" class="sm:col-span-12 w-full py-2.5 px-4 rounded-xl bg-brasa-700 hover:bg-brasa-800 text-white font-semibold text-sm active:scale-95 transition shadow-sm">Añadir elaboración</button>
+          </form>
+
+          <!-- Lista -->
+          <div id="list-elaboraciones" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- BLOQUE 2: PRODUCTOS DESCONGELADOS -->
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+        <button type="button" onclick="toggleBlock('descongelados')" class="w-full px-4 py-3.5 flex items-center justify-between bg-white active:bg-stone-50 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            </div>
+            <div class="text-left">
+              <h2 class="font-bold text-stone-900 text-base">Productos descongelados</h2>
+              <p class="text-xs text-stone-500">Sacados a descongelar hoy</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="count-descongelados" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200">0</span>
+            <svg id="chevron-descongelados" class="w-5 h-5 text-stone-400 transition-transform duration-200 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </button>
+
+        <div id="body-descongelados" class="px-4 pb-4 border-t border-stone-100 space-y-3 pt-3">
+          <div>
+            <p class="text-xs font-semibold text-stone-500 mb-2">Acceso rápido:</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="quickAddDescongelado('Pollo entero', '10 uds')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-sky-50 hover:text-sky-800 border border-stone-200 text-xs font-semibold active:scale-95 transition">+ Pollo entero</button>
+              <button type="button" onclick="quickAddDescongelado('Costillar', '6 uds')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-sky-50 hover:text-sky-800 border border-stone-200 text-xs font-semibold active:scale-95 transition">+ Costillar</button>
+              <button type="button" onclick="quickAddDescongelado('Alitas', '4 kg')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-sky-50 hover:text-sky-800 border border-stone-200 text-xs font-semibold active:scale-95 transition">+ Alitas</button>
+              <button type="button" onclick="quickAddDescongelado('Croquetas', '2 bolsas')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-sky-50 hover:text-sky-800 border border-stone-200 text-xs font-semibold active:scale-95 transition">+ Croquetas</button>
+              <button type="button" onclick="quickAddDescongelado('Empanadillas', '2 cajas')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-sky-50 hover:text-sky-800 border border-stone-200 text-xs font-semibold active:scale-95 transition">+ Empanadillas</button>
+            </div>
+          </div>
+
+          <form onsubmit="addDescongelado(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="desc-name" type="text" placeholder="Producto" required class="sm:col-span-5 w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brasa-500">
+            <input id="desc-qty" type="text" placeholder="Cant. (ej: 5 kg)" required class="sm:col-span-3 w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brasa-500">
+            <input id="desc-note" type="text" placeholder="Lote / Nota" class="sm:col-span-4 w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brasa-500">
+            <button type="submit" class="sm:col-span-12 w-full py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-sm active:scale-95 transition">Registrar descongelación</button>
+          </form>
+
+          <div id="list-descongelados" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- BLOQUE 3: PRODUCTOS CONGELADOS -->
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+        <button type="button" onclick="toggleBlock('congelados')" class="w-full px-4 py-3.5 flex items-center justify-between bg-white active:bg-stone-50 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
+            </div>
+            <div class="text-left">
+              <h2 class="font-bold text-stone-900 text-base">Productos congelados</h2>
+              <p class="text-xs text-stone-500">Pasados a congelación</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="count-congelados" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">0</span>
+            <svg id="chevron-congelados" class="w-5 h-5 text-stone-400 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </button>
+
+        <div id="body-congelados" class="hidden px-4 pb-4 border-t border-stone-100 space-y-3 pt-3">
+          <form onsubmit="addCongelado(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="cong-name" type="text" placeholder="Producto congelado" required class="sm:col-span-5 w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brasa-500">
+            <input id="cong-qty" type="text" placeholder="Cantidad / Unidad" required class="sm:col-span-3 w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brasa-500">
+            <input id="cong-note" type="text" placeholder="Fecha / Lote (opcional)" class="sm:col-span-4 w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brasa-500">
+            <button type="submit" class="sm:col-span-12 w-full py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-sm active:scale-95 transition">Guardar en congelación</button>
+          </form>
+          <div id="list-congelados" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- BLOQUE 4: LISTA DE LA COMPRA -->
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+        <button type="button" onclick="toggleBlock('compra')" class="w-full px-4 py-3.5 flex items-center justify-between bg-white active:bg-stone-50 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            </div>
+            <div class="text-left">
+              <h2 class="font-bold text-stone-900 text-base">Lista de la compra</h2>
+              <p class="text-xs text-stone-500">Artículos pendientes de pedir</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="count-compra" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">0</span>
+            <svg id="chevron-compra" class="w-5 h-5 text-stone-400 transition-transform duration-200 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </button>
+
+        <div id="body-compra" class="px-4 pb-4 border-t border-stone-100 space-y-3 pt-3">
+          <form onsubmit="addCompra(event)" class="grid grid-cols-2 sm:grid-cols-12 gap-2">
+            <input id="comp-name" type="text" placeholder="Artículo (ej: Aceite oliva)" required class="col-span-2 sm:col-span-5 w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brasa-500">
+            <input id="comp-qty" type="number" step="0.5" min="0.5" value="1" required class="col-span-1 sm:col-span-2 w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brasa-500">
+            <select id="comp-unit" class="col-span-1 sm:col-span-2 w-full px-2.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brasa-500">
+              <option value="uds">uds</option>
+              <option value="kg">kg</option>
+              <option value="cajas">cajas</option>
+              <option value="L">L</option>
+            </select>
+            <select id="comp-priority" class="col-span-2 sm:col-span-3 w-full px-2.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brasa-500">
+              <option value="Normal">Prioridad: Normal</option>
+              <option value="Urgente">Prioridad: Urgente</option>
+            </select>
+            <button type="submit" class="col-span-2 sm:col-span-12 w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm active:scale-95 transition">Añadir a la compra</button>
+          </form>
+          <div id="list-compra" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- BOTÓN GUARDAR Y ENVIAR (COCINA) -->
+      <div class="pt-2 pb-4">
+        <button type="button" onclick="saveAndSend('Cocina')" class="w-full py-4 px-6 rounded-2xl bg-brasa-700 hover:bg-brasa-800 text-white font-bold text-base shadow-lg shadow-brasa-700/25 flex items-center justify-center gap-2.5 active:scale-[0.98] transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span>Guardar y enviar</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         SECCIÓN 2: MOSTRADOR
+         ======================================================= -->
+    <section id="tab-mostrador" class="hidden space-y-4">
+
+      <!-- BLOQUE 1: TEMPERATURA DE LA CÁMARA (APPCC) -->
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+        <button type="button" onclick="toggleBlock('temperaturas')" class="w-full px-4 py-3.5 flex items-center justify-between bg-white active:bg-stone-50 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+            </div>
+            <div class="text-left">
+              <h2 class="font-bold text-stone-900 text-base">Temperatura de la cámara</h2>
+              <p class="text-xs text-stone-500">Control diario APPCC</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="count-temperaturas" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">0 reg.</span>
+            <svg id="chevron-temperaturas" class="w-5 h-5 text-stone-400 transition-transform duration-200 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </button>
+
+        <div id="body-temperaturas" class="px-4 pb-4 border-t border-stone-100 space-y-4 pt-3">
+          <!-- Controles por cámara -->
+          <div id="list-temperaturas" class="space-y-3"></div>
+
+          <!-- Listado de lecturas registradas hoy -->
+          <div class="pt-3 border-t border-stone-100 space-y-2">
+            <h3 class="text-xs font-bold text-stone-600 uppercase tracking-wide">Lecturas registradas hoy</h3>
+            <div id="list-temp-logs" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOQUE 2: PRODUCTOS ACABADOS -->
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+        <button type="button" onclick="toggleBlock('acabados')" class="w-full px-4 py-3.5 flex items-center justify-between bg-white active:bg-stone-50 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            </div>
+            <div class="text-left">
+              <h2 class="font-bold text-stone-900 text-base">Productos acabados</h2>
+              <p class="text-xs text-stone-500">Agotados durante el servicio</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="count-acabados" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">0</span>
+            <svg id="chevron-acabados" class="w-5 h-5 text-stone-400 transition-transform duration-200 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </button>
+
+        <div id="body-acabados" class="px-4 pb-4 border-t border-stone-100 space-y-3 pt-3">
+          <div>
+            <p class="text-xs font-semibold text-stone-500 mb-2">Pulsa para registrar hora de agotado:</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="quickAddAcabado('Pollos asados')" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-rose-50 hover:text-rose-800 border border-stone-200 text-xs font-bold active:scale-95 transition">🍗 Pollos asados</button>
+              <button type="button" onclick="quickAddAcabado('Ración patatas')" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-rose-50 hover:text-rose-800 border border-stone-200 text-xs font-bold active:scale-95 transition">🥔 Ración patatas</button>
+              <button type="button" onclick="quickAddAcabado('Costillas')" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-rose-50 hover:text-rose-800 border border-stone-200 text-xs font-bold active:scale-95 transition">🍖 Costillas</button>
+              <button type="button" onclick="quickAddAcabado('Croquetas')" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-rose-50 hover:text-rose-800 border border-stone-200 text-xs font-bold active:scale-95 transition">🥟 Croquetas</button>
+              <button type="button" onclick="quickAddAcabado('Pan')" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-rose-50 hover:text-rose-800 border border-stone-200 text-xs font-bold active:scale-95 transition">🥖 Pan</button>
+              <button type="button" onclick="quickAddAcabado('Bebidas')" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-rose-50 hover:text-rose-800 border border-stone-200 text-xs font-bold active:scale-95 transition">🥤 Bebidas</button>
+            </div>
+          </div>
+
+          <form onsubmit="addAcabado(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
+            <input id="acab-name" type="text" placeholder="Otro producto agotado..." required class="sm:col-span-5 w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brasa-500">
+            <input id="acab-note" type="text" placeholder="Nota opcional" class="sm:col-span-5 w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brasa-500">
+            <button type="submit" class="sm:col-span-2 w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm active:scale-95 transition">Añadir</button>
+          </form>
+
+          <div id="list-acabados" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- BOTÓN GUARDAR Y ENVIAR (MOSTRADOR) -->
+      <div class="pt-2 pb-4">
+        <button type="button" onclick="saveAndSend('Mostrador')" class="w-full py-4 px-6 rounded-2xl bg-brasa-700 hover:bg-brasa-800 text-white font-bold text-base shadow-lg shadow-brasa-700/25 flex items-center justify-center gap-2.5 active:scale-[0.98] transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span>Guardar y enviar</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         SECCIÓN 3: AJUSTES
+         ======================================================= -->
+    <section id="tab-ajustes" class="hidden space-y-4 pb-6">
+
+      <!-- 1. CONFIGURACIÓN GENERAL -->
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 space-y-4">
+        <div class="flex items-center gap-2.5 border-b border-stone-100 pb-3">
+          <div class="w-8 h-8 rounded-lg bg-brasa-100 text-brasa-700 flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </div>
+          <h2 class="font-bold text-stone-900 text-base">Configuración general</h2>
+        </div>
+
+        <form onsubmit="saveGeneralConfig(event)" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">Nombre del asador</label>
+              <input id="cfg-asador" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brasa-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">Correo electrónico destinatario</label>
+              <input id="cfg-email" type="email" placeholder="gerencia@asador.com" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brasa-500">
+            </div>
+          </div>
+          <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-brasa-700 hover:bg-brasa-800 text-white font-semibold text-sm active:scale-95 transition">Guardar configuración</button>
+        </form>
+
+        <!-- Gestión de cámaras frigoríficas -->
+        <div class="pt-3 border-t border-stone-100 space-y-3">
+          <h3 class="text-sm font-bold text-stone-800">Cámaras frigoríficas (APPCC)</h3>
+          <div id="cfg-camaras-list" class="space-y-2"></div>
+
+          <form onsubmit="addCameraConfig(event)" class="grid grid-cols-2 sm:grid-cols-12 gap-2 pt-1">
+            <input id="new-cam-name" type="text" placeholder="Nombre cámara" required class="col-span-2 sm:col-span-6 px-3 py-2 rounded-xl border border-stone-300 text-sm">
+            <input id="new-cam-min" type="number" step="0.5" placeholder="Mín °C" required class="col-span-1 sm:col-span-2 px-3 py-2 rounded-xl border border-stone-300 text-sm">
+            <input id="new-cam-max" type="number" step="0.5" placeholder="Máx °C" required class="col-span-1 sm:col-span-2 px-3 py-2 rounded-xl border border-stone-300 text-sm">
+            <button type="submit" class="col-span-2 sm:col-span-2 py-2 rounded-xl bg-stone-900 text-white text-sm font-semibold active:scale-95 transition">Añadir</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 2. HISTORIAL DE PARTES GUARDADOS EN LOCAL -->
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <h2 class="font-bold text-stone-900 text-base">Historial de partes locales</h2>
+          </div>
+          <div class="inline-flex bg-stone-100 p-1 rounded-xl">
+            <button type="button" onclick="setHistoryFilter('Todos')" data-hfilter="Todos" class="hfilter-btn px-2.5 py-1 rounded-lg text-xs font-semibold">Todos</button>
+            <button type="button" onclick="setHistoryFilter('Cocina')" data-hfilter="Cocina" class="hfilter-btn px-2.5 py-1 rounded-lg text-xs font-semibold">Cocina</button>
+            <button type="button" onclick="setHistoryFilter('Mostrador')" data-hfilter="Mostrador" class="hfilter-btn px-2.5 py-1 rounded-lg text-xs font-semibold">Mostrador</button>
+          </div>
+        </div>
+
+        <div id="list-history" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- 3. BACKUP Y DATOS LOCALES -->
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 border-b border-stone-100 pb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </div>
+            <h2 class="font-bold text-stone-900 text-base">Backup y datos locales</h2>
+          </div>
+          <span id="storage-usage" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-stone-600">0 KB</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" onclick="exportBackupJSON()" class="py-3 px-4 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold active:scale-95 transition">Exportar Backup (JSON)</button>
+          <label class="py-3 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-sm font-semibold text-center cursor-pointer active:scale-95 transition border border-stone-300">
+            Importar Backup (JSON)
+            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+          </label>
+          <button type="button" onclick="exportHistoryCSV()" class="py-3 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-sm font-semibold active:scale-95 transition">Exportar Historial (CSV)</button>
+          <button type="button" onclick="openConfirmModal('day')" class="py-3 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-semibold active:scale-95 transition">Limpiar datos del día</button>
+          <button type="button" onclick="openConfirmModal('all')" class="sm:col-span-2 py-3 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-semibold active:scale-95 transition">Restablecer todos los datos locales</button>
+        </div>
+      </div>
+
+      <!-- 4. INSTALAR COMO APP (PWA) -->
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-brasa-100 text-brasa-700 flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            </div>
+            <h2 class="font-bold text-stone-900 text-base">Instalar como App (PWA)</h2>
+          </div>
+          <button id="btn-install-pwa" type="button" onclick="installPWA()" class="hidden px-3.5 py-1.5 rounded-xl bg-brasa-700 text-white text-xs font-bold active:scale-95 transition">Instalar App</button>
+        </div>
+        <p class="text-xs text-stone-600 leading-relaxed">
+          Esta aplicación guarda todos tus datos de forma 100 % local en tu dispositivo. Puedes instalarla en tu pantalla de inicio:
+        </p>
+        <ul class="text-xs text-stone-600 space-y-1.5 list-disc pl-4">
+          <li><strong>Android (Chrome):</strong> Menú <strong>⋮</strong> &rarr; <em>"Instalar aplicación"</em> o <em>"Añadir a pantalla de inicio"</em>.</li>
+          <li><strong>iPhone / iPad (Safari):</strong> Botón <strong>Compartir</strong> &rarr; <em>"Añadir a pantalla de inicio"</em>.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       BARRA DE NAVEGACIÓN INFERIOR FIJA
+       ========================================================= -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200 shadow-[0_-4px_16px_rgba(0,0,0,0.05)]">
+    <div class="max-w-2xl mx-auto grid grid-cols-3">
+      <button type="button" onclick="switchTab('cocina')" data-nav="cocina" class="nav-btn py-3 flex flex-col items-center justify-center gap-1 transition">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>
+        <span class="text-xs font-bold">Cocina</span>
+      </button>
+      <button type="button" onclick="switchTab('mostrador')" data-nav="mostrador" class="nav-btn py-3 flex flex-col items-center justify-center gap-1 transition">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span class="text-xs font-bold">Mostrador</span>
+      </button>
+      <button type="button" onclick="switchTab('ajustes')" data-nav="ajustes" class="nav-btn py-3 flex flex-col items-center justify-center gap-1 transition">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="text-xs font-bold">Ajustes</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       MODAL: VISTA PREVIA Y ENVÍO DE INFORME
+       ========================================================= -->
+  <div id="report-modal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-fade-up max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
+        <div>
+          <h3 id="modal-report-title" class="font-bold text-stone-900 text-lg">Parte guardado</h3>
+          <p class="text-xs text-emerald-600 font-semibold">Almacenado en el historial local</p>
+        </div>
+        <button type="button" onclick="closeReportModal()" class="p-2 rounded-full hover:bg-stone-100 text-stone-500">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <pre id="modal-report-preview" class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5 text-xs font-mono text-stone-700 whitespace-pre-wrap leading-relaxed max-h-60 overflow-y-auto"></pre>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <a id="btn-send-email" href="#" class="py-3 px-3 rounded-xl bg-brasa-700 hover:bg-brasa-800 text-white text-xs font-bold flex items-center justify-center gap-2 active:scale-95 transition">
+            <span>📧 Enviar Correo</span>
+          </a>
+          <a id="btn-send-whatsapp" href="#" target="_blank" rel="noopener" class="py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2 active:scale-95 transition">
+            <span>💬 WhatsApp</span>
+          </a>
+          <button type="button" onclick="shareReportNative()" class="py-3 px-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold flex items-center justify-center gap-2 active:scale-95 transition">
+            <span>📤 Compartir</span>
+          </button>
+          <button type="button" onclick="copyReportText()" class="py-3 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 text-xs font-bold flex items-center justify-center gap-2 active:scale-95 transition">
+            <span>📋 Copiar texto</span>
+          </button>
+        </div>
+
+        <div id="modal-clear-option" class="pt-2 border-t border-stone-100 flex items-center justify-between gap-3">
+          <span class="text-xs text-stone-500">¿Limpiar el formulario de esta sección?</span>
+          <button type="button" onclick="clearCurrentSectionFromModal()" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold active:scale-95 transition shrink-0">Limpiar sección</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: CONFIRMACIÓN DE LIMPIEZA
+       ========================================================= -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-5 space-y-4 animate-fade-up">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="font-bold text-stone-900 text-base">Confirmar acción</h3>
+          <p id="confirm-desc" class="text-xs text-stone-500"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-stone-100 text-stone-700 text-sm font-semibold">Cancelar</button>
+        <button type="button" onclick="executeConfirmAction()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold">Sí, continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       CONTENEDOR DE NOTIFICACIONES TOAST
+       ========================================================= -->
+  <div id="toast-container" class="fixed top-20 inset-x-0 z-50 flex flex-col items-center gap-2 pointer-events-none px-4"></div>
+
+  <!-- =========================================================
+       LÓGICA 100% LOCAL (localStorage) + PWA
+       ========================================================= -->
+  <script>
+    const STORAGE_KEY = 'gestion_asador_local_v2';
+    const uid = () => Math.random().toString(36).slice(2, 10);
+    const nowTime = () => new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+    const todayISO = () => new Date().toISOString().split('T')[0];
+
+    /* ---------------------------------------------------------
+       1. REGISTRO DE MANIFEST PWA E INSTALACIÓN
+       --------------------------------------------------------- */
+    let deferredInstallPrompt = null;
+    (function setupPWAManifest() {
+      try {
+        const iconUrl = document.getElementById('pwa-icon').href;
+        const manifest = {
+          name: "Gestión Asador - Tareas Diarias",
+          short_name: "Gestión Asador",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#F8F7F4",
+          theme_color: "#C2410C",
+          icons: [{ src: iconUrl, sizes: "192x192 512x512", type: "image/svg+xml" }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {
+        console.warn("Manifest dinámico no aplicado:", e);
+      }
+    })();
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btn-install-pwa');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    async function installPWA() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('btn-install-pwa').classList.add('hidden');
+    }
+
+    /* ---------------------------------------------------------
+       2. ESTADO INICIAL Y PERSISTENCIA EN localStorage
+       --------------------------------------------------------- */
+    function getDefaultState() {
+      return {
+        activeTab: 'cocina',
+        historyFilter: 'Todos',
+        config: {
+          asadorName: 'Gestión Asador',
+          email: '',
+          cameras: [
+            { id: 'cam1', name: 'Cámara Pollos', min: 0, max: 4 },
+            { id: 'cam2', name: 'Cámara Bebidas', min: 2, max: 6 },
+            { id: 'cam3', name: 'Congelador', min: -22, max: -16 },
+            { id: 'cam4', name: 'Vitrina Mostrador', min: 0, max: 4 }
+          ]
+        },
+        cocina: {
+          elaboraciones: [],
+          descongelados: [],
+          congelados: [],
+          compra: []
+        },
+        mostrador: {
+          temperaturas: {
+            cam1: { value: 2.5 },
+            cam2: { value: 4.0 },
+            cam3: { value: -19.0 },
+            cam4: { value: 3.0 }
+          },
+          tempLogs: [],
+          acabados: []
+        },
+        history: []
+      };
+    }
+
+    let state = loadState();
+    let lastModalReport = { section: '', text: '', subject: '' };
+    let pendingConfirmType = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          config: { ...def.config, ...(parsed.config || {}) },
+          cocina: { ...def.cocina, ...(parsed.cocina || {}) },
+          mostrador: { ...def.mostrador, ...(parsed.mostrador || {}) },
+          history: Array.isArray(parsed.history) ? parsed.history : []
+        };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateStorageUsage();
+      } catch (e) {
+        showToast('Error guardando en almacenamiento local', 'error');
+      }
+    }
+
+    function updateStorageUsage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || '';
+        const kb = (new Blob([raw]).size / 1024).toFixed(1);
+        const el = document.getElementById('storage-usage');
+        if (el) el.textContent = `${kb} KB usados`;
+      } catch (e) {}
+    }
+
+    /* ---------------------------------------------------------
+       3. UTILIDADES UI (TOASTS, NAVEGACIÓN, ACORDEÓN)
+       --------------------------------------------------------- */
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-stone-900 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-brasa-700 text-white'
+      };
+      el.className = `${colors[type] || colors.success} px-4 py-2.5 rounded-2xl shadow-lg text-xs font-semibold animate-fade-up pointer-events-auto max-w-xs text-center`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2200);
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['cocina', 'mostrador', 'ajustes'].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.nav === tab;
+        btn.className = `nav-btn py-3 flex flex-col items-center justify-center gap-1 transition ${active ? 'text-brasa-700' : 'text-stone-400 hover:text-stone-600'}`;
+      });
+      saveState();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleBlock(name) {
+      const body = document.getElementById(`body-${name}`);
+      const chev = document.getElementById(`chevron-${name}`);
+      const isHidden = body.classList.toggle('hidden');
+      chev.classList.toggle('rotate-180', !isHidden);
+    }
+
+    /* ---------------------------------------------------------
+       4. ENCABEZADO
+       --------------------------------------------------------- */
+    function renderHeader() {
+      document.getElementById('header-asador-name').textContent = state.config.asadorName || 'Gestión Asador';
+      const fecha = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('header-date').textContent = fecha;
+    }
+
+    /* ---------------------------------------------------------
+       5. SECCIÓN COCINA
+       --------------------------------------------------------- */
+    function renderCocina() {
+      // 1. Elaboraciones
+      const elabList = document.getElementById('list-elaboraciones');
+      const doneCount = state.cocina.elaboraciones.filter(e => e.done).length;
+      document.getElementById('count-elaboraciones').textContent = `${doneCount}/${state.cocina.elaboraciones.length}`;
+
+      if (!state.cocina.elaboraciones.length) {
+        elabList.innerHTML = `<p class="text-xs text-stone-400 text-center py-3">Sin elaboraciones registradas hoy.</p>`;
+      } else {
+        elabList.innerHTML = state.cocina.elaboraciones.map(item => `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${item.done ? 'bg-emerald-50/60 border-emerald-200' : 'bg-stone-50 border-stone-200'}">
+            <button type="button" onclick="toggleElaboracion('${item.id}')" class="flex items-center gap-3 flex-1 text-left min-w-0">
+              <span class="w-6 h-6 rounded-lg flex items-center justify-center border shrink-0 ${item.done ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-stone-300'}">
+                ${item.done ? '✓' : ''}
+              </span>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold truncate ${item.done ? 'line-through text-stone-400' : 'text-stone-800'}">${escapeHTML(item.name)}</p>
+                ${(item.qty || item.note) ? `<p class="text-xs text-stone-500 truncate">${escapeHTML(item.qty)}${item.qty && item.note ? ' · ' : ''}${escapeHTML(item.note)}</p>` : ''}
+              </div>
+            </button>
+            <button type="button" onclick="deleteCocinaItem('elaboraciones','${item.id}')" class="p-2 text-stone-400 hover:text-rose-600 rounded-lg" aria-label="Eliminar">✕</button>
+          </div>
+        `).join('');
+      }
+
+      // 2. Descongelados
+      const descList = document.getElementById('list-descongelados');
+      document.getElementById('count-descongelados').textContent = state.cocina.descongelados.length;
+      if (!state.cocina.descongelados.length) {
+        descList.innerHTML = `<p class="text-xs text-stone-400 text-center py-3">No hay productos pasados a descongelación.</p>`;
+      } else {
+        descList.innerHTML = state.cocina.descongelados.map(item => `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-sky-50/50 border border-sky-200">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-bold text-stone-800">${escapeHTML(item.name)}</span>
+                <span class="px-2 py-0.5 rounded-md bg-white border border-sky-200 text-xs font-semibold text-sky-800">${escapeHTML(item.qty)}</span>
+              </div>
+              <p class="text-xs text-stone-500 mt-0.5">⏰ ${item.time}${item.note ? ` · ${escapeHTML(item.note)}` : ''}</p>
+            </div>
+            <button type="button" onclick="deleteCocinaItem('descongelados','${item.id}')" class="p-2 text-stone-400 hover:text-rose-600 rounded-lg">✕</button>
+          </div>
+        `).join('');
+      }
+
+      // 3. Congelados
+      const congList = document.getElementById('list-congelados');
+      document.getElementById('count-congelados').textContent = state.cocina.congelados.length;
+      if (!state.cocina.congelados.length) {
+        congList.innerHTML = `<p class="text-xs text-stone-400 text-center py-3">Sin entradas registradas en congelación.</p>`;
+      } else {
+        congList.innerHTML = state.cocina.congelados.map(item => `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-indigo-50/50 border border-indigo-200">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-bold text-stone-800">${escapeHTML(item.name)}</span>
+                <span class="px-2 py-0.5 rounded-md bg-white border border-indigo-200 text-xs font-semibold text-indigo-800">${escapeHTML(item.qty)}</span>
+              </div>
+              <p class="text-xs text-stone-500 mt-0.5">❄️ ${item.date}${item.note ? ` · ${escapeHTML(item.note)}` : ''}</p>
+            </div>
+            <button type="button" onclick="deleteCocinaItem('congelados','${item.id}')" class="p-2 text-stone-400 hover:text-rose-600 rounded-lg">✕</button>
+          </div>
+        `).join('');
+      }
+
+      // 4. Lista de la compra
+      const compList = document.getElementById('list-compra');
+      const pendingCompra = state.cocina.compra.filter(c => !c.done).length;
+      document.getElementById('count-compra').textContent = pendingCompra;
+      if (!state.cocina.compra.length) {
+        compList.innerHTML = `<p class="text-xs text-stone-400 text-center py-3">La lista de la compra está vacía.</p>`;
+      } else {
+        compList.innerHTML = state.cocina.compra.map(item => `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${item.done ? 'bg-stone-50 border-stone-200 opacity-60' : item.priority === 'Urgente' ? 'bg-rose-50/50 border-rose-200' : 'bg-white border-stone-200'}">
+            <button type="button" onclick="toggleCompra('${item.id}')" class="flex items-center gap-3 flex-1 text-left min-w-0">
+              <span class="w-6 h-6 rounded-lg flex items-center justify-center border shrink-0 ${item.done ? 'bg-stone-600 border-stone-600 text-white' : 'bg-white border-stone-300'}">
+                ${item.done ? '✓' : ''}
+              </span>
+              <div class="min-w-0 flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-semibold ${item.done ? 'line-through text-stone-400' : 'text-stone-800'}">${escapeHTML(item.name)}</span>
+                <span class="text-xs font-bold text-stone-600">${item.qty} ${item.unit}</span>
+                ${item.priority === 'Urgente' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">URGENTE</span>` : ''}
+              </div>
+            </button>
+            <button type="button" onclick="deleteCocinaItem('compra','${item.id}')" class="p-2 text-stone-400 hover:text-rose-600 rounded-lg">✕</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function quickAddElaboracion(name, qty) {
+      state.cocina.elaboraciones.unshift({ id: uid(), name, qty, note: '', done: false });
+      renderCocina();
+      saveState();
+      showToast(`${name} añadido`);
+    }
+
+    function addElaboracion(e) {
+      e.preventDefault();
+      const name = document.getElementById('elab-name').value.trim();
+      const qty = document.getElementById('elab-qty').value.trim();
+      const note = document.getElementById('elab-note').value.trim();
+      if (!name) return;
+      state.cocina.elaboraciones.unshift({ id: uid(), name, qty, note, done: false });
+      document.getElementById('elab-name').value = '';
+      document.getElementById('elab-qty').value = '';
+      document.getElementById('elab-note').value = '';
+      renderCocina();
+      saveState();
+      showToast('Elaboración añadida');
+    }
+
+    function toggleElaboracion(id) {
+      const item = state.cocina.elaboraciones.find(x => x.id === id);
+      if (item) {
+        item.done = !item.done;
+        renderCocina();
+        saveState();
+      }
+    }
+
+    function quickAddDescongelado(name, qty) {
+      state.cocina.descongelados.unshift({ id: uid(), name, qty, time: nowTime(), note: '' });
+      renderCocina();
+      saveState();
+      showToast(`${name} registrado`);
+    }
+
+    function addDescongelado(e) {
+      e.preventDefault();
+      const name = document.getElementById('desc-name').value.trim();
+      const qty = document.getElementById('desc-qty').value.trim();
+      const note = document.getElementById('desc-note').value.trim();
+      if (!name) return;
+      state.cocina.descongelados.unshift({ id: uid(), name, qty, time: nowTime(), note });
+      document.getElementById('desc-name').value = '';
+      document.getElementById('desc-qty').value = '';
+      document.getElementById('desc-note').value = '';
+      renderCocina();
+      saveState();
+      showToast('Descongelación registrada');
+    }
+
+    function addCongelado(e) {
+      e.preventDefault();
+      const name = document.getElementById('cong-name').value.trim();
+      const qty = document.getElementById('cong-qty').value.trim();
+      const note = document.getElementById('cong-note').value.trim();
+      if (!name) return;
+      state.cocina.congelados.unshift({ id: uid(), name, qty, date: `${todayISO()} ${nowTime()}`, note });
+      document.getElementById('cong-name').value = '';
+      document.getElementById('cong-qty').value = '';
+      document.getElementById('cong-note').value = '';
+      renderCocina();
+      saveState();
+      showToast('Congelación guardada');
+    }
+
+    function addCompra(e) {
+      e.preventDefault();
+      const name = document.getElementById('comp-name').value.trim();
+      const qty = parseFloat(document.getElementById('comp-qty').value) || 1;
+      const unit = document.getElementById('comp-unit').value;
+      const priority = document.getElementById('comp-priority').value;
+      if (!name) return;
+      state.cocina.compra.unshift({ id: uid(), name, qty, unit, priority, done: false });
+      document.getElementById('comp-name').value = '';
+      document.getElementById('comp-qty').value = '1';
+      renderCocina();
+      saveState();
+      showToast('Añadido a la lista de la compra');
+    }
+
+    function toggleCompra(id) {
+      const item = state.cocina.compra.find(x => x.id === id);
+      if (item) {
+        item.done = !item.done;
+        renderCocina();
+        saveState();
+      }
+    }
+
+    function deleteCocinaItem(listName, id) {
+      state.cocina[listName] = state.cocina[listName].filter(x => x.id !== id);
+      renderCocina();
+      saveState();
+    }
+
+    /* ---------------------------------------------------------
+       6. SECCIÓN MOSTRADOR (TEMPERATURAS Y ACABADOS)
+       --------------------------------------------------------- */
+    function renderMostrador() {
+      const tempContainer = document.getElementById('list-temperaturas');
+      document.getElementById('count-temperaturas').textContent = `${state.mostrador.tempLogs.length} reg.`;
+
+      tempContainer.innerHTML = state.config.cameras.map(cam => {
+        if (!state.mostrador.temperaturas[cam.id]) {
+          state.mostrador.temperaturas[cam.id] = { value: cam.min };
+        }
+        const rec = state.mostrador.temperaturas[cam.id];
+        const val = parseFloat(rec.value);
+        const isOk = !isNaN(val) && val >= cam.min && val <= cam.max;
+
+        return `
+          <div class="p-3.5 rounded-2xl border ${isOk ? 'bg-stone-50 border-stone-200' : 'bg-rose-50 border-rose-300'} space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-stone-900 text-sm">${escapeHTML(cam.name)}</h3>
+                <p class="text-[11px] text-stone-500">Rango óptimo: ${cam.min}°C a ${cam.max}°C</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${isOk ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-600 text-white animate-pulse'}">
+                ${isOk ? '✓ Correcta' : '⚠ Fuera de rango'}
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="stepTemp('${cam.id}', -0.5)" class="w-14 h-12 rounded-xl bg-white border border-stone-300 font-bold text-stone-700 text-base active:scale-95 transition">-0.5</button>
+              <div class="relative flex-1">
+                <input type="number" step="0.1" value="${rec.value}" onchange="setTemp('${cam.id}', this.value)" class="w-full h-12 px-3 pr-8 rounded-xl border border-stone-300 bg-white text-center font-bold text-lg text-stone-900 focus:outline-none focus:ring-2 focus:ring-brasa-500">
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-bold text-stone-400">°C</span>
+              </div>
+              <button type="button" onclick="stepTemp('${cam.id}', 0.5)" class="w-14 h-12 rounded-xl bg-white border border-stone-300 font-bold text-stone-700 text-base active:scale-95 transition">+0.5</button>
+            </div>
+
+            <button type="button" onclick="registerTempReading('${cam.id}')" class="w-full py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold active:scale-[0.98] transition">
+              Registrar lectura (${rec.value}°C) con hora actual
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      // Listado de lecturas del día
+      const logsEl = document.getElementById('list-temp-logs');
+      if (!state.mostrador.tempLogs.length) {
+        logsEl.innerHTML = `<p class="text-xs text-stone-400 text-center py-2">Aún no hay lecturas registradas hoy.</p>`;
+      } else {
+        logsEl.innerHTML = state.mostrador.tempLogs.map(log => `
+          <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border ${log.ok ? 'bg-emerald-50/50 border-emerald-200' : 'bg-rose-50/60 border-rose-200'}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold text-stone-800">${escapeHTML(log.cameraName)}</span>
+                <span class="px-2 py-0.5 rounded-md text-xs font-bold ${log.ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-600 text-white'}">${log.value}°C</span>
+                <span class="text-[11px] text-stone-500">⏰ ${log.time}</span>
+              </div>
+            </div>
+            <button type="button" onclick="deleteTempLog('${log.id}')" class="p-1.5 text-stone-400 hover:text-rose-600 rounded-lg">✕</button>
+          </div>
+        `).join('');
+      }
+
+      // Productos acabados
+      const acabList = document.getElementById('list-acabados');
+      document.getElementById('count-acabados').textContent = state.mostrador.acabados.length;
+      if (!state.mostrador.acabados.length) {
+        acabList.innerHTML = `<p class="text-xs text-stone-400 text-center py-3">Aún no se ha agotado ningún producto.</p>`;
+      } else {
+        acabList.innerHTML = state.mostrador.acabados.map(item => `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-rose-50/50 border border-rose-200">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-bold text-stone-800">${escapeHTML(item.name)}</span>
+                <span class="px-2 py-0.5 rounded-md bg-white border border-rose-200 text-xs font-bold text-rose-700">⏰ ${item.time}</span>
+              </div>
+              ${item.note ? `<p class="text-xs text-stone-500 mt-0.5">${escapeHTML(item.note)}</p>` : ''}
+            </div>
+            <button type="button" onclick="deleteAcabado('${item.id}')" class="p-2 text-stone-400 hover:text-rose-600 rounded-lg">✕</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function stepTemp(camId, delta) {
+      const rec = state.mostrador.temperaturas[camId];
+      rec.value = Math.round(((parseFloat(rec.value) || 0) + delta) * 10) / 10;
+      renderMostrador();
+      saveState();
+    }
+
+    function setTemp(camId, val) {
+      state.mostrador.temperaturas[camId].value = parseFloat(val);
+      renderMostrador();
+      saveState();
+    }
+
+    function registerTempReading(camId) {
+      const cam = state.config.cameras.find(c => c.id === camId);
+      const rec = state.mostrador.temperaturas[camId];
+      if (!cam || !rec) return;
+      const val = parseFloat(rec.value);
+      const ok = !isNaN(val) && val >= cam.min && val <= cam.max;
+      state.mostrador.tempLogs.unshift({
+        id: uid(),
+        cameraId: cam.id,
+        cameraName: cam.name,
+        value: val,
+        ok,
+        time: nowTime()
+      });
+      renderMostrador();
+      saveState();
+      showToast(`Lectura de ${cam.name} registrada (${val}°C)`);
+    }
+
+    function deleteTempLog(id) {
+      state.mostrador.tempLogs = state.mostrador.tempLogs.filter(x => x.id !== id);
+      renderMostrador();
+      saveState();
+    }
+
+    function quickAddAcabado(name) {
+      state.mostrador.acabados.unshift({ id: uid(), name, time: nowTime(), note: '' });
+      renderMostrador();
+      saveState();
+      showToast(`Agotado: ${name} (${nowTime()})`);
+    }
+
+    function addAcabado(e) {
+      e.preventDefault();
+      const name = document.getElementById('acab-name').value.trim();
+      const note = document.getElementById('acab-note').value.trim();
+      if (!name) return;
+      state.mostrador.acabados.unshift({ id: uid(), name, time: nowTime(), note });
+      document.getElementById('acab-name').value = '';
+      document.getElementById('acab-note').value = '';
+      renderMostrador();
+      saveState();
+      showToast(`Agotado: ${name}`);
+    }
+
+    function deleteAcabado(id) {
+      state.mostrador.acabados = state.mostrador.acabados.filter(x => x.id !== id);
+      renderMostrador();
+      saveState();
+    }
+
+    /* ---------------------------------------------------------
+       7. GUARDAR Y ENVIAR INFORME
+       --------------------------------------------------------- */
+    function buildReportText(section) {
+      const fecha = new Date().toLocaleDateString('es-ES');
+      const hora = nowTime();
+      let lines = [
+        `🔥 ${(state.config.asadorName || 'GESTIÓN ASADOR').toUpperCase()} — PARTE DE ${section.toUpperCase()}`,
+        `📅 Fecha: ${fecha} | ⏰ Hora: ${hora}`,
+        `----------------------------------------`
+      ];
+
+      if (section === 'Cocina') {
+        lines.push(`\n📋 ELABORACIONES:`);
+        if (!state.cocina.elaboraciones.length) lines.push(`  - Sin registros`);
+        state.cocina.elaboraciones.forEach(e => {
+          lines.push(`  ${e.done ? '[OK]' : '[PEND]'} ${e.name}${e.qty ? ` (${e.qty})` : ''}${e.note ? ` · ${e.note}` : ''}`);
+        });
+
+        lines.push(`\n💧 PRODUCTOS DESCONGELADOS:`);
+        if (!state.cocina.descongelados.length) lines.push(`  - Sin registros`);
+        state.cocina.descongelados.forEach(d => {
+          lines.push(`  - ${d.name} (${d.qty}) a las ${d.time}${d.note ? ` [${d.note}]` : ''}`);
+        });
+
+        lines.push(`\n❄️ PRODUCTOS CONGELADOS:`);
+        if (!state.cocina.congelados.length) lines.push(`  - Sin registros`);
+        state.cocina.congelados.forEach(c => {
+          lines.push(`  - ${c.name} (${c.qty}) - ${c.date}${c.note ? ` [${c.note}]` : ''}`);
+        });
+
+        lines.push(`\n🛒 LISTA DE LA COMPRA:`);
+        const pending = state.cocina.compra.filter(c => !c.done);
+        if (!pending.length) lines.push(`  - Nada pendiente`);
+        pending.forEach(c => {
+          lines.push(`  - ${c.name}: ${c.qty} ${c.unit}${c.priority === 'Urgente' ? ' [URGENTE]' : ''}`);
+        });
+      } else {
+        lines.push(`\n🌡️ TEMPERATURAS DE CÁMARAS (APPCC):`);
+        if (state.mostrador.tempLogs.length) {
+          state.mostrador.tempLogs.forEach(log => {
+            lines.push(`  - ${log.cameraName}: ${log.value}°C (${log.ok ? 'OK' : 'FUERA DE RANGO'}) [${log.time}]`);
+          });
+        } else {
+          state.config.cameras.forEach(cam => {
+            const rec = state.mostrador.temperaturas[cam.id] || { value: '-' };
+            const val = parseFloat(rec.value);
+            const ok = !isNaN(val) && val >= cam.min && val <= cam.max;
+            lines.push(`  - ${cam.name}: ${rec.value}°C (${ok ? 'OK' : 'FUERA DE RANGO'})`);
+          });
+        }
+
+        lines.push(`\n🚫 PRODUCTOS ACABADOS EN MOSTRADOR:`);
+        if (!state.mostrador.acabados.length) lines.push(`  - Ningún producto agotado`);
+        state.mostrador.acabados.forEach(a => {
+          lines.push(`  - ${a.name} a las ${a.time}${a.note ? ` (${a.note})` : ''}`);
+        });
+      }
+
+      return lines.join('\n');
+    }
+
+    function saveAndSend(section) {
+      const text = buildReportText(section);
+      const fecha = todayISO();
+      const hora = nowTime();
+      const subject = `Parte ${section} - ${state.config.asadorName} (${fecha})`;
+
+      state.history.unshift({
+        id: uid(),
+        section,
+        date: fecha,
+        time: hora,
+        text,
+        timestamp: Date.now()
+      });
+
+      saveState();
+      renderHistory();
+      openReportModal(section, subject, text, true);
+      showToast(`Parte de ${section} guardado en local`);
+    }
+
+    function openReportModal(section, subject, text, allowClear) {
+      lastModalReport = { section, subject, text };
+      document.getElementById('modal-report-title').textContent = `Parte de ${section}`;
+      document.getElementById('modal-report-preview').textContent = text;
+      document.getElementById('modal-clear-option').classList.toggle('hidden', !allowClear);
+
+      const email = state.config.email || '';
+      document.getElementById('btn-send-email').href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+      document.getElementById('btn-send-whatsapp').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+
+      document.getElementById('report-modal').classList.remove('hidden');
+    }
+
+    function closeReportModal() {
+      document.getElementById('report-modal').classList.add('hidden');
+    }
+
+    async function shareReportNative() {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: lastModalReport.subject, text: lastModalReport.text });
+        } catch (e) {}
+      } else {
+        copyReportText();
+        showToast('Compartir no disponible. Texto copiado.', 'info');
+      }
+    }
+
+    function copyReportText() {
+      const ta = document.createElement('textarea');
+      ta.value = lastModalReport.text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Informe copiado al portapapeles');
+      } catch (e) {
+        showToast('No se pudo copiar el texto', 'error');
+      }
+      ta.remove();
+    }
+
+    function clearCurrentSectionFromModal() {
+      if (lastModalReport.section === 'Cocina') {
+        state.cocina.elaboraciones = [];
+        state.cocina.descongelados = [];
+        state.cocina.congelados = [];
+        state.cocina.compra = [];
+        renderCocina();
+      } else if (lastModalReport.section === 'Mostrador') {
+        state.mostrador.tempLogs = [];
+        state.mostrador.acabados = [];
+        renderMostrador();
+      }
+      saveState();
+      closeReportModal();
+      showToast(`Formulario de ${lastModalReport.section} limpiado`);
+    }
+
+    /* ---------------------------------------------------------
+       8. SECCIÓN AJUSTES
+       --------------------------------------------------------- */
+    function renderAjustes() {
+      document.getElementById('cfg-asador').value = state.config.asadorName;
+      document.getElementById('cfg-email').value = state.config.email;
+
+      const camList = document.getElementById('cfg-camaras-list');
+      camList.innerHTML = state.config.cameras.map(cam => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs">
+          <div>
+            <span class="font-bold text-stone-800">${escapeHTML(cam.name)}</span>
+            <span class="text-stone-500 ml-2">(${cam.min}°C a ${cam.max}°C)</span>
+          </div>
+          <button type="button" onclick="deleteCameraConfig('${cam.id}')" class="text-rose-600 font-bold px-2 py-1 rounded hover:bg-rose-50">Eliminar</button>
+        </div>
+      `).join('');
+
+      renderHistory();
+      updateStorageUsage();
+    }
+
+    function renderHistory() {
+      document.querySelectorAll('.hfilter-btn').forEach(btn => {
+        const active = btn.dataset.hfilter === state.historyFilter;
+        btn.className = `hfilter-btn px-2.5 py-1 rounded-lg text-xs font-semibold ${active ? 'bg-white text-brasa-700 shadow-sm' : 'text-stone-500'}`;
+      });
+
+      const listEl = document.getElementById('list-history');
+      const filtered = state.historyFilter === 'Todos'
+        ? state.history
+        : state.history.filter(h => h.section === state.historyFilter);
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<p class="text-xs text-stone-400 text-center py-4">Aún no hay partes guardados en esta categoría.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(h => `
+        <div class="p-3 rounded-xl border border-stone-200 bg-stone-50 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${h.section === 'Cocina' ? 'bg-brasa-100 text-brasa-800' : 'bg-emerald-100 text-emerald-800'}">${h.section}</span>
+              <span class="text-xs font-bold text-stone-800">${h.date} · ${h.time}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="viewHistoryItem('${h.id}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-semibold text-stone-700 active:scale-95">Ver / Enviar</button>
+            <button type="button" onclick="deleteHistoryItem('${h.id}')" class="p-1.5 text-stone-400 hover:text-rose-600">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setHistoryFilter(f) {
+      state.historyFilter = f;
+      renderHistory();
+      saveState();
+    }
+
+    function viewHistoryItem(id) {
+      const item = state.history.find(h => h.id === id);
+      if (!item) return;
+      const subject = `Parte ${item.section} - ${state.config.asadorName} (${item.date})`;
+      openReportModal(item.section, subject, item.text, false);
+    }
+
+    function deleteHistoryItem(id) {
+      state.history = state.history.filter(h => h.id !== id);
+      saveState();
+      renderHistory();
+      showToast('Parte eliminado del historial');
+    }
+
+    function saveGeneralConfig(e) {
+      e.preventDefault();
+      state.config.asadorName = document.getElementById('cfg-asador').value.trim() || 'Gestión Asador';
+      state.config.email = document.getElementById('cfg-email').value.trim();
+      renderHeader();
+      saveState();
+      showToast('Configuración guardada');
+    }
+
+    function addCameraConfig(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-cam-name').value.trim();
+      const min = parseFloat(document.getElementById('new-cam-min').value);
+      const max = parseFloat(document.getElementById('new-cam-max').value);
+      if (!name || isNaN(min) || isNaN(max)) return;
+      const id = 'cam_' + uid();
+      state.config.cameras.push({ id, name, min, max });
+      state.mostrador.temperaturas[id] = { value: min };
+      document.getElementById('new-cam-name').value = '';
+      document.getElementById('new-cam-min').value = '';
+      document.getElementById('new-cam-max').value = '';
+      renderAjustes();
+      renderMostrador();
+      saveState();
+      showToast('Cámara añadida');
+    }
+
+    function deleteCameraConfig(id) {
+      if (state.config.cameras.length <= 1) {
+        showToast('Debe existir al menos una cámara', 'error');
+        return;
+      }
+      state.config.cameras = state.config.cameras.filter(c => c.id !== id);
+      delete state.mostrador.temperaturas[id];
+      renderAjustes();
+      renderMostrador();
+      saveState();
+      showToast('Cámara eliminada');
+    }
+
+    /* ---------------------------------------------------------
+       9. BACKUP (JSON / CSV) Y LIMPIEZA
+       --------------------------------------------------------- */
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup_asador_${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON descargado');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          const def = getDefaultState();
+          state = {
+            ...def,
+            ...imported,
+            config: { ...def.config, ...(imported.config || {}) },
+            cocina: { ...def.cocina, ...(imported.cocina || {}) },
+            mostrador: { ...def.mostrador, ...(imported.mostrador || {}) },
+            history: Array.isArray(imported.history) ? imported.history : []
+          };
+          saveState();
+          renderAll();
+          showToast('Backup restaurado correctamente');
+        } catch (err) {
+          showToast('Archivo JSON no válido', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function exportHistoryCSV() {
+      if (!state.history.length) {
+        showToast('No hay partes en el historial', 'info');
+        return;
+      }
+      const headers = ['Fecha', 'Hora', 'Seccion', 'Resumen'];
+      const rows = state.history.map(h => [
+        h.date,
+        h.time,
+        h.section,
+        `"${(h.text || '').replace(/\n/g, ' | ').replace(/"/g, '""')}"`
+      ]);
+      const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `historial_asador_${todayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Historial CSV exportado');
+    }
+
+    function openConfirmModal(type) {
+      pendingConfirmType = type;
+      const title = document.getElementById('confirm-title');
+      const desc = document.getElementById('confirm-desc');
+      if (type === 'day') {
+        title.textContent = '¿Limpiar datos del día?';
+        desc.textContent = 'Se vaciarán los registros actuales de Cocina y Mostrador. El historial y la configuración se mantendrán.';
+      } else {
+        title.textContent = '¿Restablecer todos los datos?';
+        desc.textContent = 'Se borrarán todos los registros, el historial guardado y la configuración local.';
+      }
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      pendingConfirmType = null;
+    }
+
+    function executeConfirmAction() {
+      if (pendingConfirmType === 'day') {
+        state.cocina = { elaboraciones: [], descongelados: [], congelados: [], compra: [] };
+        state.mostrador.tempLogs = [];
+        state.mostrador.acabados = [];
+        showToast('Datos del día limpiados');
+      } else if (pendingConfirmType === 'all') {
+        localStorage.removeItem(STORAGE_KEY);
+        state = getDefaultState();
+        showToast('Todos los datos locales han sido restablecidos');
+      }
+      saveState();
+      renderAll();
+      closeConfirmModal();
+    }
+
+    /* ---------------------------------------------------------
+       10. INICIALIZACIÓN
+       --------------------------------------------------------- */
+    function renderAll() {
+      renderHeader();
+      renderCocina();
+      renderMostrador();
+      renderAjustes();
+      switchTab(state.activeTab || 'cocina');
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
