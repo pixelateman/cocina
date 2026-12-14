@@ -19,7 +19,7 @@ Este documento define los criterios de calidad técnica, operativa y normativa q
 
 | ID | Requisito | Criterio de aceptación |
 | :--- | :--- | :--- |
-| `RNF-UX-01` | **Diseño *mobile-first* y uso con una mano** | Flujo principal operable en pantallas de `360px` a `430px` de ancho, con navegación inferior fija y botones críticos en zona alcanzable con el pulgar. |
+| `RNF-UX-01` | **Diseño *mobile-first* y tablet 10.1" (`800×1280`)** | Flujo principal optimizado para tablet de **10,1" (`800×1280` px)** en vertical (y adaptable a `1280×800` en horizontal) así como móviles de `360px`–`430px`, con navegación inferior fija y botones críticos en zona cómoda. |
 | `RNF-UX-02` | **Áreas táctiles amplias** | Todos los botones interactivos (especialmente `-0.5`, `+0.5`, chips rápidos, checkboxes y borrar) con tamaño mínimo de `44×44 px` para uso rápido en cocina (manos húmedas o con prisa). |
 | `RNF-UX-03` | **Feedback inmediato y prevención de errores** | Cada acción relevante debe dar feedback visual (*toast* o cambio de estado en < 100 ms) y toda acción destructiva debe exigir confirmación explícita. |
 
